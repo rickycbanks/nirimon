@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build and Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Get version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Build binary
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+            go build -trimpath \
+            -ldflags="-s -w -X main.version=${{ steps.version.outputs.VERSION }}" \
+            -o nirimon-linux-amd64 .
+
+      - name: Generate checksums
+        run: |
+          sha256sum nirimon-linux-amd64 > nirimon-linux-amd64.sha256
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ steps.version.outputs.VERSION }}
+          body: |
+            ## Installation
+
+            ### Direct download
+            ```bash
+            curl -L https://github.com/rickycbanks/nirimon/releases/download/${{ steps.version.outputs.VERSION }}/nirimon-linux-amd64 \
+              -o nirimon
+            chmod +x nirimon
+            sudo install -Dm755 nirimon /usr/local/bin/nirimon
+            ```
+
+            ### Arch Linux (AUR)
+            ```bash
+            yay -S nirimon-bin
+            # or
+            paru -S nirimon-bin
+            ```
+
+            See [CHANGELOG.md](https://github.com/rickycbanks/nirimon/blob/main/CHANGELOG.md) for what's new.
+          files: |
+            nirimon-linux-amd64
+            nirimon-linux-amd64.sha256
+          draft: false
+          prerelease: false

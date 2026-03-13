@@ -1,0 +1,32 @@
+# Build artifacts
+/nirimon
+*.o
+*.a
+*.so
+*.dylib
+
+# Go build output
+/bin/
+/dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+*.test
+coverage.out
+
+# Temporary
+*.tmp
+*.bak
+
+# Nirimon session backup (created at runtime, not source)
+backup.kdl
